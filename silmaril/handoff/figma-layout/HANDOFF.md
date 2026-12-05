@@ -4,8 +4,9 @@ Parado no PC `strider` em 05/12/2026 para continuar na máquina `bernardo-endles
 
 ## Pedido do Bernardo
 Recriar no Figma, dentro da "Section 7", o layout que a janela do Silmaril mostra agora. Comparar tamanhos, cores e detalhes, e só terminar quando estiver pixel perfect.
-- Arquivo: https://www.figma.com/design/sXmAh4IjkEYag87h3NshPS/Untitled?node-id=476-13724
-- Seção: `476:13724` ("Section 7", Page 1).
+- **Arquivo atual:** https://www.figma.com/design/EOdNUoweMLGBFiPfAihNgD/Control-edge-contrast-scale?node-id=11-183
+- Seção: `11:183` ("Section 7"). O Bernardo copiou para lá o frame `11:184` "Silmaril · layout atual" (2560×1368, em 200,200). É nele que se trabalha.
+- Os ids abaixo (`501:…`) e os do `script1.js` são do arquivo antigo (`sXmAh4IjkEYag87h3NshPS`, seção `476:13724`) e **não valem no novo**. Antes de reaproveitar o `script1.js`, gerar de novo o dump dos textos do `11:184` (id, caracteres, segmentos) e recalcular as larguras com o `measure2.js`.
 - Decisões dele: o Silmaril passa a usar SF Pro, e o Figma também; a tela é a conversa que estiver aberta na janela.
 - Camadas: ele não respondeu se queria a captura corrigida ou camadas montadas à mão. Até agora seguimos com a captura corrigida.
 
