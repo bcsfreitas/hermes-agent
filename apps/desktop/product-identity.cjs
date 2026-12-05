@@ -9,7 +9,8 @@
 'use strict'
 
 const variants = {
-  '': { display: 'Hermes', kebab: 'hermes', pascal: 'Hermes' },
+  // Silmaril: o build do Bernardo, lado a lado com o Hermes oficial (userData, trava e appId próprios).
+  '': { display: 'Silmaril', kebab: 'silmaril', pascal: 'Silmaril' },
   light: {
     display: 'Hermes Light',
     kebab: 'hermes-light',
@@ -77,7 +78,8 @@ const identity = {
   // Store and commit builds do not publish a release feed.
   channel: store || buildCommit ? null : light ? (canary ? 'light-canary' : 'light') : (canary ? 'canary' : 'latest'),
   appNamePascal: `${name.pascal}${pascalSuffix}`,
-  artifactNamePascal: name.pascal,
+  // Diferente do appNamePascal de propósito: assim applyDesktopIdentity fixa o userData em Silmaril.
+  artifactNamePascal: variant === '' ? 'Hermes' : name.pascal,
   windowsExecutableName: kebabSuffix ? cliName : displayName,
   cliName,
   msixAppIdWithOrg: `NousResearch.${name.pascal}${pascalSuffix}`,
