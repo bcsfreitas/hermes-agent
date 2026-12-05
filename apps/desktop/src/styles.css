@@ -802,6 +802,8 @@
 
   html {
     font-size: var(--dt-base-size, 0.875rem);
+    /* Silmaril: SF Pro installed on Windows is a variable font that Chrome would also fake-bold at 600+. */
+    font-synthesis-weight: none;
   }
 
   body {

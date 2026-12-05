@@ -1,0 +1,40 @@
+{
+  "framework": "react-tsx",
+  "dir": "src/components/icons",
+  "importAlias": "@/components/icons",
+  "variant": "stroke",
+  "icons": {
+    "bot": {
+      "name": "bot",
+      "variant": "stroke"
+    },
+    "chat-default": {
+      "name": "chat-default",
+      "variant": "stroke"
+    },
+    "clock-default": {
+      "name": "clock-default",
+      "variant": "stroke"
+    },
+    "folder-default": {
+      "name": "folder-default",
+      "variant": "stroke"
+    },
+    "grid-dashboard-02": {
+      "name": "grid-dashboard-02",
+      "variant": "stroke"
+    },
+    "link-chain-horizontal": {
+      "name": "link-chain-horizontal",
+      "variant": "stroke"
+    },
+    "notification-bell-on": {
+      "name": "notification-bell-on",
+      "variant": "stroke"
+    },
+    "settings-01": {
+      "name": "settings-01",
+      "variant": "stroke"
+    }
+  }
+}

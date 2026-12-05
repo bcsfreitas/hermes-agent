@@ -13,9 +13,14 @@ import {
 } from 'react'
 import { useLocation } from 'react-router'
 
-import catalogWingRetro from '@/assets/catalog-wing-retro.svg'
-import figmaRobot from '@/assets/figma-rail-robot.svg'
-import { Button } from '@/components/ui/button'
+import {
+  BotIcon,
+  ChatIcon,
+  ClockIcon,
+  FolderIcon,
+  GridDashboard02Icon,
+  LinkChainHorizontalIcon
+} from '@/components/icons'
 import { Codicon } from '@/components/ui/codicon'
 import {
   ContextMenu,
@@ -28,11 +33,8 @@ import { Tip, TipKeybindLabel } from '@/components/ui/tooltip'
 import { useContributions } from '@/contrib/react/use-contributions'
 import { useI18n } from '@/i18n'
 import { browserUiScale } from '@/lib/browser-zoom'
-import { Search } from '@/lib/icons'
 import { lastInputModality } from '@/lib/input-modality'
-import { isEditableTarget } from '@/lib/keybinds/combo'
 import { cn } from '@/lib/utils'
-import { openCommandPalette } from '@/store/command-palette'
 import { $cronJobs } from '@/store/cron'
 import {
   $globalNavCollapsed,
@@ -44,7 +46,6 @@ import {
   GLOBAL_NAV_COLLAPSE_SNAP_PX,
   GLOBAL_NAV_COLLAPSED_WIDTH,
   GLOBAL_NAV_EXPAND_SNAP_PX,
-  GLOBAL_NAV_MAX_WIDTH,
   GLOBAL_NAV_MIN_WIDTH,
   globalNavProgress,
   globalNavSnapDuration,
@@ -218,20 +219,15 @@ function RailButton({
   )
 }
 
-/** Blue Hermes wing badge (HADESK-265 §2: 16×28 vertical badge centred on the 16px icon column). */
-function GlobalNavWingBadge() {
-  return (
-    <span aria-hidden className="portal-nav-wing-badge" data-slot="global-nav-badge">
-      <span
-        className="portal-nav-wing-glyph"
-        style={{
-          WebkitMaskImage: `url(${catalogWingRetro})`,
-          maskImage: `url(${catalogWingRetro})`
-        }}
-      />
-    </span>
-  )
-}
+// Silmaril: Pikaicons for the rail's own destinations, keyed by the upstream codicon names.
+const RAIL_GLYPHS = {
+  clock: ClockIcon,
+  'comment-discussion': ChatIcon,
+  files: FolderIcon,
+  plug: GridDashboard02Icon,
+  robot: BotIcon,
+  'symbol-misc': LinkChainHorizontalIcon
+} as const
 
 interface RailSplitMenuProps {
   children: ReactNode
@@ -355,8 +351,8 @@ function hasKeyboardFocus(): boolean {
 /** Manages global nav sidebar width CSS var sync, `[` keyboard toggle, edge drag-resize/collapse and
  *  the splitter's keyboard/resize contract (HADESK-326). */
 function useGlobalNavResize() {
-  const widthClass = useStore($widthClass)
-  const compact = widthClass === 'compact'
+  // Silmaril: the rail is always the icon strip.
+  const compact = true
   const storedCollapsed = useStore($globalNavCollapsed)
   const collapsed = compact || storedCollapsed
   const dragWidth = useStore($globalNavDragWidth)
@@ -527,42 +523,6 @@ function useGlobalNavResize() {
       delete root.dataset.globalNavCollapsed
     }
   }, [collapsed, effectiveWidth])
-
-  // `[` toggles the global nav sidebar between collapsed (80px) and remembered expanded width (§4).
-  // Capture phase runs ahead of chat type-to-focus in use-keybinds.ts so `[` works on Chat too.
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.key !== '[' ||
-        event.repeat ||
-        event.isComposing ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.altKey ||
-        event.defaultPrevented
-      ) {
-        return
-      }
-
-      if (dragRef.current || isEditableTarget(event.target)) {
-        return
-      }
-
-      if (
-        document.querySelector('[role="menu"], [role="dialog"], [role="alertdialog"], [role="listbox"], [aria-modal="true"]') !== null
-      ) {
-        return
-      }
-
-      event.preventDefault()
-      event.stopPropagation()
-      toggleNav()
-    }
-
-    window.addEventListener('keydown', onKeyDown, true)
-
-    return () => window.removeEventListener('keydown', onKeyDown, true)
-  }, [toggleNav])
 
   const onResizePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || compact) {
@@ -834,7 +794,6 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
   const connCopy = useConnectionsCopy()
   const {
     announcement,
-    ariaValueText,
     collapsed,
     collapsingPreview,
     direction,
@@ -842,17 +801,8 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
     effectiveWidth,
     navId,
     navRef,
-    onResizeBlur,
-    onResizeFocus,
-    onResizeKeyDown,
-    onResizePointerDown,
-    onResizePointerEnter,
-    onResizePointerLeave,
-    onResizeTipOpenChange,
     progress,
-    resizeHint,
-    suppressHover,
-    tipOpen
+    suppressHover
   } = useGlobalNavResize()
   const routeView =
     pathname === SETTINGS_ROUTE && new URLSearchParams(search).get('agentProfile')
@@ -937,21 +887,15 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
     }
   ] as const
 
-  const coreItem = ({ icon, ...item }: (typeof anchored)[number] | (typeof movable)[number]) => ({
-    ...item,
-    // Figma's rail robot (906:19430) fills the glyph box on the other glyphs' pixel grid; the agent
-    // tile's robot is the same drawing at three quarters, so the rail keeps its own asset.
-    icon: (props: { className?: string }) =>
-      icon === 'robot' ? (
-        <span
-          aria-hidden
-          className={cn('portal-rail-robot bg-current', props.className)}
-          style={{ mask: `url("${figmaRobot}") center / contain no-repeat` }}
-        />
-      ) : (
-        <Codicon name={icon} {...props} />
-      )
-  })
+  // Silmaril: the rail draws Pikaicons instead of the codicons.
+  const coreItem = ({ icon, ...item }: (typeof anchored)[number] | (typeof movable)[number]) => {
+    const Glyph = RAIL_GLYPHS[icon]
+
+    return {
+      ...item,
+      icon: (props: { className?: string }) => <Glyph aria-hidden className={cn('size-full', props.className)} />
+    }
+  }
 
   const items = [
     ...anchored.map(coreItem),
@@ -1040,24 +984,6 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
       ref={navRef}
       style={{ ...navProgressStyle(effectiveWidth, direction), width: `${effectiveWidth}px` }}
     >
-      <div className="portal-nav-header" data-slot="global-nav-header">
-        <GlobalNavWingBadge />
-        <span className="portal-nav-brand">Hermes Agent</span>
-        <Tip label={t.titlebar.search}>
-          <Button
-            aria-hidden={progress < 1 ? true : undefined}
-            aria-label={t.titlebar.search}
-            className="portal-nav-search-btn"
-            onClick={() => openCommandPalette()}
-            size="icon-xs"
-            tabIndex={progress < 1 ? -1 : undefined}
-            type="button"
-            variant="ghost"
-          >
-            <Search className="size-4" />
-          </Button>
-        </Tip>
-      </div>
       <div
         className={cn(
           'portal-rail-group',
@@ -1087,27 +1013,6 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
           </span>
         </>
       )}
-      <Tip label={resizeHint} onOpenChange={onResizeTipOpenChange} open={tipOpen} placement="left-rail">
-        <div
-          aria-controls={navId}
-          aria-label={collapsed ? 'Expand sidebar' : 'Resize or collapse sidebar'}
-          aria-orientation="vertical"
-          aria-valuemax={GLOBAL_NAV_MAX_WIDTH}
-          aria-valuemin={GLOBAL_NAV_COLLAPSED_WIDTH}
-          aria-valuenow={Math.min(GLOBAL_NAV_MAX_WIDTH, Math.max(GLOBAL_NAV_COLLAPSED_WIDTH, Math.round(effectiveWidth)))}
-          aria-valuetext={ariaValueText}
-          className="portal-nav-resize-handle"
-          data-slot="global-nav-resize-handle"
-          onBlur={onResizeBlur}
-          onFocus={onResizeFocus}
-          onKeyDown={onResizeKeyDown}
-          onPointerDown={onResizePointerDown}
-          onPointerEnter={onResizePointerEnter}
-          onPointerLeave={onResizePointerLeave}
-          role="separator"
-          tabIndex={0}
-        />
-      </Tip>
       <span aria-live="polite" className="sr-only" data-slot="global-nav-live">
         {announcement}
       </span>

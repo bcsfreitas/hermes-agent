@@ -4,8 +4,8 @@ import { useStore } from '@nanostores/react'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
+import { NotificationBellOnIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
-import { Codicon } from '@/components/ui/codicon'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tip } from '@/components/ui/tooltip'
 import { $firstTimeSplashReopenable, reopenFirstTimeSplash } from '@/store/first-time-splash'
@@ -86,7 +86,8 @@ export function NotificationBell() {
       type="button"
     >
       <span aria-hidden className="portal-nav-row-icon">
-        <Codicon name="bell" />
+        {/* Silmaril: Pikaicons bell instead of the codicon. */}
+        <NotificationBellOnIcon aria-hidden className="size-full" />
         {hasNews && <span aria-hidden data-slot="rail-alert" data-tone="news" />}
       </span>
       <span className="portal-nav-row-label">{copy.tray.title}</span>

@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react'
 import { Fragment, type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
+import { Settings01Icon } from '@/components/icons'
 import { Codicon } from '@/components/ui/codicon'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tip } from '@/components/ui/tooltip'
@@ -116,7 +117,8 @@ export function PortalSettingsMenu({ active }: PortalSettingsMenuProps) {
       type="button"
     >
       <span aria-hidden className="portal-nav-row-icon">
-        <Codicon name="settings-gear" />
+        {/* Silmaril: Pikaicons gear instead of the codicon. */}
+        <Settings01Icon aria-hidden className="size-full" />
       </span>
       <span className="portal-nav-row-label">{t.commandCenter.settings}</span>
     </button>

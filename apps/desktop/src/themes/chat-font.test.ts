@@ -16,3 +16,8 @@ it('names the choice on its own for a shell with faces of its own, and nothing w
   expect(chosenChatFontFamily('   ')).toBeNull()
   expect(chosenChatFontFamily(undefined)).toBeNull()
 })
+
+it('falls back from the macOS SF Pro names to the single SF Pro family other systems install', () => {
+  expect(chosenChatFontFamily('SF Pro Text')).toBe("'SF Pro Text', 'SF Pro'")
+  expect(resolveChatFontFamily('SF Pro Display', THEME)).toBe(`'SF Pro Display', 'SF Pro', ${THEME}`)
+})

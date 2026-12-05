@@ -43,7 +43,14 @@ export function chosenChatFontFamily(value: unknown): null | string {
     return null
   }
 
-  return configured.includes(',') || /['"]/.test(configured) ? configured : quoteSingleFamily(configured)
+  if (configured.includes(',') || /['"]/.test(configured)) {
+    return configured
+  }
+
+  // Silmaril: SF Pro installs on Windows as one "SF Pro" family, so the macOS names fall back to it.
+  return /^SF Pro (Text|Display)$/.test(configured)
+    ? `${quoteSingleFamily(configured)}, 'SF Pro'`
+    : quoteSingleFamily(configured)
 }
 
 export function setChatFontFamilyFromConfig(value: unknown): void {
