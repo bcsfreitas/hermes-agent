@@ -1,4 +1,4 @@
-import { CAPABILITIES_ROUTE, SETTINGS_ROUTE } from '../routes'
+import { CAPABILITIES_ROUTE, CONNECTIONS_ROUTE, SETTINGS_ROUTE } from '../routes'
 import { CONFIG_SUBPAGES } from '../settings/config-subpages'
 
 export const AGENT_SETTINGS_GROUPS = [
@@ -116,6 +116,17 @@ export function agentCapabilityHref(tab: string, agent: AgentLinkOwner): string 
   return `${CAPABILITIES_ROUTE}?${query}`
 }
 
+/** The Connectors page (the sidebar's Connections), opened on one agent. */
+export function agentConnectionsHref(agent: AgentLinkOwner): string {
+  const query = new URLSearchParams({ agentProfile: agent.profile })
+
+  if (agent.connectionId) {
+    query.set('connection', agent.connectionId)
+  }
+
+  return `${CONNECTIONS_ROUTE}?${query}`
+}
+
 function resolveConfigSettingsSection(section: string, page: string | null): AgentSettingsSection | null {
   if (page && !CONFIG_SUBPAGES[section]?.some(candidate => candidate.id === page)) {
     return null
@@ -146,6 +157,20 @@ export function agentSettingsSearch(search: string, section: AgentSettingsSectio
 export function agentSettingsHref(agent: AgentLinkOwner, section: AgentSettingsSection) {
   const params = new URLSearchParams(agentSettingsSearch('', section).slice(1))
   params.set('agentProfile', agent.profile)
+
+  if (agent.connectionId) {
+    params.set('connection', agent.connectionId)
+  }
+
+  return `${SETTINGS_ROUTE}?${params}`
+}
+
+/** The same section link, opening its full editor instead of a one-row choice sheet (the escape
+ *  hatch the sheets and collection pages offer). */
+export function agentSettingsFullHref(agent: AgentLinkOwner, section: AgentSettingsSection) {
+  const params = new URLSearchParams(agentSettingsSearch('', section).slice(1))
+  params.set('agentProfile', agent.profile)
+  params.set('full', '1')
 
   if (agent.connectionId) {
     params.set('connection', agent.connectionId)
